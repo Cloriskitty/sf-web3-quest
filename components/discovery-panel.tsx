@@ -53,6 +53,9 @@ export function DiscoveryPanel({
     })
   }, [companies, selectedCompany.slug])
 
+  const current = companies.findIndex((c) => c.slug === selectedCompany.slug)
+  const total = companies.length
+
   return (
     <aside className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto border-r-3 border-[#1a1a2e] bg-[#1a1a2e] p-5 text-[#f0f7e6]">
       <div className="space-y-4">
@@ -77,6 +80,30 @@ export function DiscoveryPanel({
           </div>
         </div>
       </div>
+
+      {total > 0 && (
+        <section aria-label="Map route" className="border-y border-white/20 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <div aria-live="polite" className="truncate text-sm">
+              <span className="mr-2 font-mono text-[#4ecdc4]">{current + 1}/{total}</span>
+              {selectedCompany.name}
+            </div>
+            <div className="flex gap-1">
+              {[-1, 1].map((direction) => (
+                <button
+                  key={direction}
+                  type="button"
+                  disabled={total < 2}
+                  aria-label={direction === 1 ? "Next stop" : "Previous stop"}
+                  onClick={() => onSelectCompany(companies[(current + direction + total) % total].slug)}
+                  className="border border-white/30 px-3 py-1 hover:bg-white/10 disabled:opacity-40"
+                >{direction === 1 ? "→" : "←"}</button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-2 h-1 bg-white/15"><div className="h-full bg-[#4ecdc4]" style={{ width: ((current + 1) / total) * 100 + "%" }} /></div>
+        </section>
+      )}
 
       <div className="space-y-4 border-2 border-[#3a3a5e] bg-[#2a2a4e] p-4">
         <label className="block">
@@ -166,12 +193,12 @@ export function DiscoveryPanel({
         )}
       </section>
 
-      <section className="space-y-3 lg:hidden">
+      {companies.length > 0 && <section className="space-y-3 lg:hidden">
         <h2 className="font-(family-name:--font-pixel) text-[8px] text-[#4ecdc4]">
           Selected
         </h2>
         <CompanyCard company={selectedCompany} active />
-      </section>
+      </section>}
     </aside>
   )
 }

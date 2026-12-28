@@ -4,8 +4,6 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 
 import {
   COMPANIES,
-  YC_BOSS_SLUG,
-  type Company,
   type CompanyCategory,
 } from "@/lib/companies"
 import { cn } from "@/lib/utils"
@@ -15,7 +13,7 @@ import { MapShell } from "@/components/map-shell"
 export function SfAiMap() {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<CompanyCategory | "All">("All")
-  const [selectedSlug, setSelectedSlug] = useState("openai")
+  const [selectedSlug, setSelectedSlug] = useState("coinbase")
   const [isAudioMuted, setIsAudioMuted] = useState(true)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -103,21 +101,8 @@ export function SfAiMap() {
 
   const selectedCompany =
     filteredCompanies.find((company) => company.slug === selectedSlug) ??
-    COMPANIES.find((company) => company.slug === selectedSlug) ??
     filteredCompanies[0] ??
     COMPANIES[0]
-
-  const mapCompanies = useMemo((): Company[] => {
-    const base =
-      filteredCompanies.length > 0 ? filteredCompanies : [selectedCompany]
-    const boss = COMPANIES.find((c) => c.slug === YC_BOSS_SLUG)
-
-    if (!boss || base.some((c) => c.slug === YC_BOSS_SLUG)) {
-      return base
-    }
-
-    return [...base, boss]
-  }, [filteredCompanies, selectedCompany])
 
   return (
     <main className="h-dvh overflow-hidden bg-[#1a1a2e]">
@@ -142,13 +127,19 @@ export function SfAiMap() {
             />
           </div>
           <div className="relative h-full min-h-0 overflow-hidden">
-            <MapShell
-              companies={mapCompanies}
+            {filteredCompanies.length === 0 ? (
+              <div className="grid h-full place-items-center bg-white">
+                <button className="border p-3 text-sm text-slate-800" onClick={() => { setSearch(""); setCategory("All") }}>
+                  No matching stops · Reset map
+                </button>
+              </div>
+            ) : <MapShell
+              companies={filteredCompanies}
               selectedCompany={selectedCompany}
               onSelectCompany={setSelectedSlug}
               isAudioMuted={isAudioMuted}
               onToggleMute={handleToggleMute}
-            />
+            />}
           </div>
         </div>
       </section>
